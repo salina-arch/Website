@@ -1,0 +1,988 @@
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureChat Hub — Real-time, end-to-end encrypted communities at scale</title>
+  <meta name="description" content="SecureChat Hub: Discord-grade UX with E2EE, admin-grade controls, and cross-platform performance.">
+  <style>
+    :root{
+      --bg:#0F172A;
+      --panel:#111827;
+      --muted:#94A3B8;
+      --text:#E5E7EB;
+      --primary:#7C3AED;
+      --cyan:#22D3EE;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --warning:#f59e0b;
+      --glow:0 0 24px rgba(124,58,237,.35),0 0 12px rgba(34,211,238,.25);
+      --radius:14px;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(124,58,237,.12), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(34,211,238,.10), transparent 55%),
+        linear-gradient(180deg, rgba(15,23,42,1), rgba(15,23,42,.98));
+      color:var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      line-height:1.55;
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1200px;margin:0 auto;padding:0 24px}
+    header.nav{
+      position:sticky;top:0;z-index:50;
+      background:rgba(17,24,39,.55);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(148,163,184,.15);
+    }
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:36px;height:36px;border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--cyan));
+      box-shadow:var(--glow);
+      display:grid;place-items:center;color:white;font-weight:800
+    }
+    .brand h1{font-family:"Space Grotesk", Inter, system-ui, sans-serif;margin:0;font-size:18px;letter-spacing:.3px}
+    nav.links{display:flex;gap:18px;flex-wrap:wrap}
+    nav.links a{color:var(--muted);font-weight:600;font-size:14px;opacity:.9}
+    nav.links a:hover{color:#fff}
+    .actions{display:flex;gap:12px}
+    .btn{
+      border:1px solid rgba(148,163,184,.25);
+      background:rgba(17,24,39,.65);
+      color:#fff;padding:10px 14px;border-radius:10px;
+      font-weight:700;letter-spacing:.2px;
+      transition:.2s transform,.2s box-shadow,.2s background;
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+    .btn.primary{
+      background:linear-gradient(135deg, rgba(124,58,237,.9), rgba(34,211,238,.8));
+      border:none;box-shadow:var(--glow)
+    }
+    .btn.ghost:hover{background:rgba(148,163,184,.1)}
+    .section{padding:72px 0}
+    .hero{
+      padding:90px 0 60px;
+      text-align:center
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      color:var(--muted);
+      padding:6px 10px;border-radius:999px;
+      background:rgba(148,163,184,.1);
+      border:1px solid rgba(148,163,184,.18);
+      font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase
+    }
+    h2.title{
+      font-family:"Space Grotesk", Inter, system-ui, sans-serif;
+      font-size:44px;line-height:1.1;margin:18px auto 12px;max-width:900px;
+      background:linear-gradient(90deg,#fff, #d4d4d8 40%, #a3a3a3 80%);
+      -webkit-background-clip:text;background-clip:text;color:transparent
+    }
+    p.lead{
+      color:#cbd5e1;max-width:820px;margin:0 auto 26px;font-size:18px
+    }
+    .hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+    /* Demo Workspace */
+    .workspace{
+      display:grid;grid-template-columns:260px 1fr;gap:16px;margin-top:28px
+    }
+    .panel{
+      background:linear-gradient(180deg, rgba(17,24,39,.85), rgba(17,24,39,.7));
+      border:1px solid rgba(148,163,184,.15);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden
+    }
+    .sidebar{
+      display:flex;flex-direction:column;height:560px
+    }
+    .sidebar .server{
+      display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px;border-radius:10px;
+      background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.12)
+    }
+    .server .dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 10px rgba(34,197,94,.7)}
+    .channels{padding:6px 10px;overflow:auto}
+    .chan{padding:8px 10px;border-radius:8px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+    .chan.active{background:rgba(124,58,237,.14);color:#fff;border:1px solid rgba(124,58,237,.35)}
+    .main{display:flex;flex-direction:column;height:560px}
+    .toolbar{
+      display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(148,163,184,.12);
+      background:linear-gradient(180deg, rgba(17,24,39,.7), rgba(17,24,39,.5))
+    }
+    .toolbar .title{display:flex;align-items:center;gap:10px}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,.7)}
+    .segmented{
+      display:inline-flex;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.2);border-radius:999px;overflow:hidden
+    }
+    .segmented button{
+      background:transparent;border:none;color:#cbd5e1;font-weight:700;padding:8px 12px;cursor:pointer
+    }
+    .segmented button.active{background:linear-gradient(135deg, rgba(124,58,237,.8), rgba(34,211,238,.7));color:#0b1020}
+    .messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .msg{
+      display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,.12);
+      background:rgba(148,163,184,.06)
+    }
+    .msg.mine{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.25)}
+    .avatar{
+      width:32px;height:32px;border-radius:50%;
+      background:linear-gradient(135deg, var(--primary), var(--cyan));
+      display:grid;place-items:center;font-size:12px;font-weight:800
+    }
+    .msg .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+    .cipher{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;color:#a5b4fc;word-break:break-all}
+    .plaintext{color:#e5e7eb}
+    .badges{display:flex;gap:6px;margin-left:auto}
+    .badge.small{font-size:10px;padding:4px 8px}
+    .composer{
+      border-top:1px solid rgba(148,163,184,.12);padding:10px;display:flex;gap:8px;align-items:center
+    }
+    .input{
+      flex:1;background:rgba(17,24,39,.7);border:1px solid rgba(148,163,184,.2);color:#fff;border-radius:10px;padding:10px 12px;outline:none
+    }
+    .typing{color:var(--muted);font-size:12px;padding:0 10px 8px}
+    .hint{color:var(--muted);font-size:12px;margin-top:8px}
+    .grid{display:grid;gap:16px}
+    .grid.features{grid-template-columns:repeat(5,1fr)}
+    .card{
+      background:linear-gradient(180deg, rgba(17,24,39,.7), rgba(17,24,39,.6));
+      border:1px solid rgba(148,163,184,.15);
+      border-radius:14px;padding:16px
+    }
+    .card h4{margin:0 0 6px;font-family:"Space Grotesk", Inter, system-ui, sans-serif}
+    .muted{color:var(--muted)}
+    .icon{width:22px;height:22px;margin-right:8px;vertical-align:-4px}
+    .two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+    .diagram{
+      height:360px;border-radius:14px;border:1px dashed rgba(148,163,184,.25);
+      background:radial-gradient(600px 300px at 70% 20%, rgba(124,58,237,.1), transparent 60%),
+                 radial-gradient(600px 300px at 30% 80%, rgba(34,211,238,.08), transparent 60%),
+                 rgba(17,24,39,.5);
+      position:relative;overflow:hidden
+    }
+    .node{
+      position:absolute;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.2);background:rgba(2,6,23,.6);backdrop-filter:blur(4px);
+      font-size:12px
+    }
+    .pulse{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 10px rgba(34,197,94,.7);animation:pulse 1.6s infinite}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.4);opacity:.5}100%{transform:scale(1);opacity:1}}
+    .admin-suite{
+      display:grid;grid-template-columns:1fr 1fr;gap:16px
+    }
+    canvas.chart{width:100%;height:240px;background:rgba(2,6,23,.6);border:1px solid rgba(148,163,184,.15);border-radius:12px}
+    pre{
+      background:rgba(2,6,23,.65);border:1px solid rgba(148,163,184,.18);
+      border-radius:12px;padding:14px;overflow:auto;color:#e5e7eb
+    }
+    code{font-family:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px}
+    .devices{
+      display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:16px
+    }
+    .device{height:260px;border-radius:24px;border:1px solid rgba(148,163,184,.2);background:linear-gradient(180deg, rgba(17,24,39,.7), rgba(17,24,39,.55));position:relative;overflow:hidden}
+    .device .bar{height:26px;background:rgba(148,163,184,.12);border-bottom:1px solid rgba(148,163,184,.2)}
+    .device .mock{position:absolute;inset:38px 16px 16px;border-radius:14px;background:rgba(2,6,23,.6);border:1px solid rgba(148,163,184,.18)}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+    .kpi{padding:12px;border-radius:12px;border:1px solid rgba(148,163,184,.2);background:rgba(2,6,23,.55)}
+    .faq details{border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:12px;background:rgba(2,6,23,.55)}
+    .faq details+details{margin-top:10px}
+    .contact{display:grid;grid-template-columns:1fr .8fr;gap:16px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-weight:700;color:#d1d5db}
+    input,select,textarea{
+      padding:10px 12px;border-radius:10px;
+      background:rgba(17,24,39,.7);border:1px solid rgba(148,163,184,.25);color:#fff;outline:none
+    }
+    textarea{min-height:120px}
+    footer{
+      border-top:1px solid rgba(148,163,184,.2);padding:24px 0;color:var(--muted);background:rgba(2,6,23,.5)
+    }
+    .footer-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+    .links-inline{display:flex;gap:14px;flex-wrap:wrap}
+    /* Scroll reveal */
+    .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s, transform .6s}
+    .reveal.show{opacity:1;transform:none}
+    @media(max-width:1100px){
+      .grid.features{grid-template-columns:repeat(3,1fr)}
+      .two-col{grid-template-columns:1fr}
+      .admin-suite{grid-template-columns:1fr}
+      .devices{grid-template-columns:1fr 1fr}
+      .workspace{grid-template-columns:1fr}
+      .contact{grid-template-columns:1fr}
+    }
+    @media(max-width:700px){
+      h2.title{font-size:34px}
+      .grid.features{grid-template-columns:repeat(2,1fr)}
+      .devices{grid-template-columns:1fr}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .reveal{transition:none}
+      .pulse{animation:none}
+      .btn, .chan, .card, .device{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo" aria-label="SecureChat Hub">🔐</div>
+        <h1>SecureChat Hub</h1>
+      </div>
+      <nav class="links">
+        <a href="#demo" aria-label="Jump to Live Demo">Demo</a>
+        <a href="#features">Features</a>
+        <a href="#security">Security</a>
+        <a href="#admin">Moderator Suite</a>
+        <a href="#tech">Tech</a>
+        <a href="#docs">Docs</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="actions">
+        <a class="btn ghost" href="#tech">View Full Tech Specs</a>
+        <a class="btn primary" href="#demo">Launch Secure Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section hero">
+      <div class="container">
+        <span class="badge">E2EE-first • Zero-trust by design</span>
+        <h2 class="title">SecureChat Hub — Real-time, end-to-end encrypted communities at scale</h2>
+        <p class="lead">Discord-grade UX with 10x security, admin-grade control, and cross-platform performance.</p>
+        <div class="hero-ctas">
+          <a class="btn primary" href="#demo">Launch Secure Demo</a>
+          <a class="btn" href="#docs">Developer Quickstart</a>
+        </div>
+
+        <div id="demo" class="workspace reveal">
+          <aside class="panel sidebar" aria-label="Servers and Channels">
+            <div class="server">
+              <span class="dot" title="Online"></span>
+              <strong>Server: SecureChat HQ</strong>
+            </div>
+            <div class="channels" id="channels"></div>
+            <div class="hint" style="padding:10px">
+              Tip: Toggle view modes to compare user E2EE vs server visibility.
+            </div>
+          </aside>
+          <section class="panel main" aria-live="polite">
+            <div class="toolbar">
+              <div class="title">
+                <span class="status-dot"></span>
+                <strong id="currentChannel">#general</strong>
+                <span class="badge small">Realtime</span>
+              </div>
+              <div class="segmented" role="tablist" aria-label="View mode">
+                <button class="active" data-view="user" role="tab" aria-selected="true" title="Client E2EE View">User</button>
+                <button data-view="server" role="tab" aria-selected="false" title="Server sees only ciphertext">Server</button>
+                <button data-view="admin" role="tab" aria-selected="false" title="Admin decrypt-all (demo)">Admin</button>
+              </div>
+            </div>
+            <div id="typing" class="typing" aria-live="polite" style="display:none">Someone is typing…</div>
+            <div id="messages" class="messages"></div>
+            <div class="composer">
+              <input id="messageInput" class="input" placeholder="Message #general (E2EE)" autocomplete="off" aria-label="Type your message">
+              <button id="sendBtn" class="btn primary">Send</button>
+              <button id="slowBtn" class="btn" title="Toggle slow mode">Slow</button>
+            </div>
+            <div class="hint" style="padding:0 10px 10px">
+              Security demo: AES-256-GCM client-side encryption, rotating keys, keyword moderation, rate limits, and audit logs.
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Features Overview</h3>
+        <div class="grid features" style="margin-top:16px">
+          <div class="card"><h4>Servers & Channels</h4><p class="muted">Text, voice/video, threads, and rich roles.</p></div>
+          <div class="card"><h4>Roles & Permissions</h4><p class="muted">Hierarchies with fine-grained control.</p></div>
+          <div class="card"><h4>Realtime Sync</h4><p class="muted">Presence, typing, and read receipts.</p></div>
+          <div class="card"><h4>DMs & Groups</h4><p class="muted">Secure private and group chats.</p></div>
+          <div class="card"><h4>Encrypted Files</h4><p class="muted">Client-side encrypted uploads.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="container two-col reveal">
+        <div>
+          <h3 class="title" style="font-size:30px">Security Architecture</h3>
+          <ul class="muted">
+            <li>E2EE: AES-256-GCM with ECDH key exchange, Argon2 KDF, Ed25519 signatures</li>
+            <li>Double encryption optional: ChaCha20-Poly1305 layer</li>
+            <li>Perfect forward secrecy with 5-min key rotation</li>
+            <li>Zero-knowledge metadata strategy, onion-style routing</li>
+            <li>Admin override with encrypted audit logs and strict scopes</li>
+            <li>Threat model: rate limiting, CSRF/XSS protections, content sanitization</li>
+          </ul>
+          <div class="kpis">
+            <div class="kpi"><strong>5m</strong><div class="muted">Key rotation interval</div></div>
+            <div class="kpi"><strong>0-RTT</strong><div class="muted">Handshake resume</div></div>
+            <div class="kpi"><strong>99.95%</strong><div class="muted">Uptime target</div></div>
+          </div>
+        </div>
+        <div class="diagram" aria-label="Client-only decryption flow">
+          <div class="node" style="left:14px;top:18px">Client A</div>
+          <div class="node" style="right:14px;top:18px">Client B</div>
+          <div class="node" style="left:50%;transform:translateX(-50%);top:140px">SecureChat Relay (no plaintext)</div>
+          <div class="node" style="left:50%;transform:translateX(-50%);bottom:14px">Audit Log (encrypted)</div>
+          <span class="pulse" style="left:50%;top:60px"></span>
+          <svg width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#22D3EE"/>
+              </linearGradient>
+            </defs>
+            <path id="p1" d="M 90 40 C 260 120, 340 120, 510 40" fill="none" stroke="url(#g1)" stroke-width="2" opacity=".9"/>
+            <path id="p2" d="M 90 180 C 260 140, 340 140, 510 180" fill="none" stroke="url(#g1)" stroke-width="2" opacity=".4" stroke-dasharray="6 8"/>
+            <path id="p3" d="M 300 200 C 300 260, 300 280, 300 320" fill="none" stroke="#22D3EE" stroke-width="2" opacity=".6" stroke-dasharray="4 6"/>
+            <circle r="4" fill="#22D3EE">
+              <animateMotion dur="3s" repeatCount="indefinite" path="M 90 40 C 260 120, 340 120, 510 40"/>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Moderator & Admin Suite</h3>
+        <p class="muted">AI-assisted moderation, analytics, automation, and mass actions.</p>
+        <div class="admin-suite" style="margin-top:12px">
+          <div class="card">
+            <h4>Analytics (Realtime)</h4>
+            <canvas id="chartMessages" class="chart" aria-label="Messages per minute"></canvas>
+            <div class="hint">Messages/min, typing rate, presence. Chart-like visualization (no external libs).</div>
+          </div>
+          <div class="card">
+            <h4>Moderation & Automation</h4>
+            <div class="field" style="margin-top:8px">
+              <label for="keywords">Keyword filters</label>
+              <input id="keywords" value="spam, scam, nsfw, leak">
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="toggleSlow" class="btn">Toggle Slow-mode</button>
+              <button id="muteAll" class="btn">Temp Mute (30s)</button>
+              <button id="clearFlags" class="btn">Clear Flags</button>
+            </div>
+            <div class="hint">Flagged messages are blurred with audit entries.</div>
+            <h4 style="margin-top:12px">Moderation Log</h4>
+            <div id="modLog" style="max-height:160px;overflow:auto;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px;background:rgba(2,6,23,.6)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Cross-Platform Ready</h3>
+        <p class="muted">Web SPA, Desktop, and Mobile previews.</p>
+        <div class="devices" style="margin-top:12px">
+          <div class="device">
+            <div class="bar"></div>
+            <div class="mock"></div>
+          </div>
+          <div class="device" style="border-radius:40px">
+            <div class="bar"></div>
+            <div class="mock"></div>
+          </div>
+          <div class="device" style="aspect-ratio:9/19;border-radius:40px;height:auto;min-height:260px">
+            <div class="bar"></div>
+            <div class="mock"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tech" class="section">
+      <div class="container two-col reveal">
+        <div>
+          <h3 class="title" style="font-size:30px">Tech Stack & Architecture</h3>
+          <ul class="muted">
+            <li>Client: React + Tailwind (prototype), SPA</li>
+            <li>Server: Node.js/Express, Socket.io, WebRTC/PeerJS</li>
+            <li>DB: MongoDB/Mongoose, Redis cache</li>
+            <li>Deploy: Docker, CI/CD (Vercel/Netlify + Railway/Heroku)</li>
+            <li>Scaling: WebSocket sharding, region routing, sticky sessions</li>
+          </ul>
+          <h4>Performance & Scalability</h4>
+          <ul class="muted">
+            <li>Low-latency p95 &lt; 120ms in 100+ concurrent baseline</li>
+            <li>Horizontal shards with fan-out optimization</li>
+            <li>Backpressure + rate limiter to protect relays</li>
+          </ul>
+        </div>
+        <div class="diagram" aria-label="High level diagrams">
+          <div class="node" style="left:20px;top:30px">Client</div>
+          <div class="node" style="right:20px;top:30px">Client</div>
+          <div class="node" style="left:50%;transform:translateX(-50%);top:120px">Signaling / Relay</div>
+          <div class="node" style="left:50%;transform:translateX(-50%);bottom:20px">Shard Cluster</div>
+          <svg width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true">
+            <path d="M 80 44 L 300 130" stroke="#7C3AED" stroke-width="2"/>
+            <path d="M 520 44 L 300 130" stroke="#22D3EE" stroke-width="2"/>
+            <path d="M 300 150 L 300 320" stroke="rgba(148,163,184,.6)" stroke-width="2" stroke-dasharray="6 6"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Developer Documentation</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="card">
+            <h4>Quickstart (Local)</h4>
+            <pre><code># 1. Clone
+git clone https://github.com/securechat-hub/securechat.git
+cd securechat
+
+# 2. Setup
+cp .env.example .env
+pnpm install
+
+# 3. Run
+pnpm dev
+
+# 4. Test E2EE
+pnpm test:e2ee</code></pre>
+            <h4>Environment Variables</h4>
+            <pre><code>PORT=3000
+MONGO_URI=mongodb://localhost:27017/securechat
+JWT_SECRET=change_me
+REDIS_URL=redis://localhost:6379
+S3_BUCKET=securechat
+WEB_PUSH_PUBLIC_KEY=...
+WEB_PUSH_PRIVATE_KEY=...
+</code></pre>
+          </div>
+          <div class="card">
+            <h4>API Reference (excerpt)</h4>
+            <pre><code>POST /api/v1/auth/login
+POST /api/v1/keys/rotate
+GET  /api/v1/channels/:id/messages?limit=50
+POST /api/v1/channels/:id/messages
+ - body: { ciphertext, nonce, aad, signature }
+
+WebSocket events:
+ - presence:update
+ - typing:start|stop
+ - message:new { channelId, ciphertext, media? }</code></pre>
+            <h4>Security Notes</h4>
+            <ul class="muted">
+              <li>Client-only decrypt: server stores ciphertext only</li>
+              <li>Admin bypass demo uses scoped decrypt with audit trail</li>
+              <li>Sanitize all rich content; content security policy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compliance" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Compliance & Trust</h3>
+        <ul class="muted">
+          <li>Encryption in transit (TLS 1.3) and at rest (KMS)</li>
+          <li>Data minimization, configurable retention windows</li>
+          <li>Granular privacy controls, export & deletion tools</li>
+        </ul>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">
+          <div class="card"><h4>Privacy</h4><p class="muted">Zero-knowledge defaults; metadata hardened.</p></div>
+          <div class="card"><h4>Legal</h4><p class="muted">Clear terms around admin overrides and scope.</p></div>
+          <div class="card"><h4>Status</h4><p class="muted">Transparent uptime & incident reporting.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Loved by builders and moderators</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px">
+          <div class="card"><p>“Feels like Discord, but security-forward. Key rotation is slick.”</p><div class="muted">— Product Lead</div></div>
+          <div class="card"><p>“The moderation suite cut our spam by 80% in a week.”</p><div class="muted">— Community Manager</div></div>
+          <div class="card"><p>“API and docs are dev-friendly; E2EE tests were easy.”</p><div class="muted">— Backend Engineer</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">FAQ</h3>
+        <div class="faq">
+          <details>
+            <summary>E2EE vs Admin Access</summary>
+            <p class="muted">Admins can request scoped decrypt for policy compliance; every action is encrypted and auditable.</p>
+          </details>
+          <details>
+            <summary>File size limits</summary>
+            <p class="muted">Default 100MB per file with client-side chunked encryption.</p>
+          </details>
+          <details>
+            <summary>Browser support</summary>
+            <p class="muted">Modern Chromium, Firefox, Safari (WebCrypto required).</p>
+          </details>
+          <details>
+            <summary>Voice/video fallback</summary>
+            <p class="muted">WebRTC with TURN fallback; E2EE SRTP where available.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container reveal">
+        <h3 class="title" style="font-size:30px">Contact / Get Started</h3>
+        <div class="contact" style="margin-top:12px">
+          <form id="contactForm" class="card" novalidate>
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" required placeholder="Ada Lovelace">
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" required placeholder="you@company.com">
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category">
+                <option>Deploy</option>
+                <option>Integrate</option>
+                <option>Enterprise</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="msg">Message</label>
+              <textarea id="msg" placeholder="Tell us about your use case..."></textarea>
+            </div>
+            <button class="btn primary" type="submit">Request Access</button>
+            <div id="formNote" class="hint"></div>
+          </form>
+          <div class="card">
+            <h4>Links</h4>
+            <p><a class="btn ghost" href="#">GitHub</a> <a class="btn ghost" href="#">Docs</a> <a class="btn ghost" href="#">Changelog</a></p>
+            <h4 style="margin-top:10px">Trust & Legal</h4>
+            <ul class="muted">
+              <li>Privacy Policy</li>
+              <li>Terms of Service</li>
+              <li>Status Page</li>
+              <li>Open Source</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>© <span id="year"></span> SecureChat Hub</div>
+      <div class="links-inline">
+        <a href="#">Legal</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Status</a>
+        <a href="#">Open Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const qs = (s,el=document)=>el.querySelector(s);
+      const qsa = (s,el=document)=>[...el.querySelectorAll(s)];
+      const state = {
+        channels: [
+          { id:'general', name:'#general', unread: 2 },
+          { id:'dev', name:'#dev', unread: 0 },
+          { id:'mods', name:'#mods', unread: 1 }
+        ],
+        current: 'general',
+        view: 'user', // 'user' | 'server' | 'admin'
+        messages: {
+          general: [],
+          dev: [],
+          mods: []
+        },
+        typing:false,
+        slow:false,
+        slowCooldownMs: 4000,
+        lastSentAt: 0,
+        mutedUntil: 0,
+        keys: [], // [{id, keyCrypto}]
+        keyRotationMs: 5*60*1000, // 5 minutes
+        bannedKeywords: ['spam','scam','nsfw','leak'],
+        modLog: []
+      };
+
+      // UI initializations
+      const channelsEl = qs('#channels');
+      const messagesEl = qs('#messages');
+      const typingEl = qs('#typing');
+      const inputEl = qs('#messageInput');
+      const sendBtn = qs('#sendBtn');
+      const slowBtn = qs('#slowBtn');
+      const segmented = qsa('.segmented button');
+      const currentChannelTitle = qs('#currentChannel');
+      const modLogEl = qs('#modLog');
+
+      // Helpers
+      function now(){ return Date.now(); }
+      function formatTime(d=new Date()){ return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+      function escapeHtml(str){
+        const div = document.createElement('div');
+        div.innerText = str;
+        return div.innerHTML;
+      }
+      function toBase64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+      function fromBase64(b64){
+        const bin = atob(b64);
+        const buf = new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i);
+        return buf.buffer;
+      }
+      function randomId(){ return Math.random().toString(36).slice(2,9); }
+
+      // E2EE (demo)
+      async function rotateKey(){
+        const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
+        const id = 'k_'+randomId();
+        state.keys.unshift({id, key});
+        // keep last 12 keys for demo
+        if(state.keys.length>12) state.keys.pop();
+        audit(Key rotation -> ${id});
+        // Schedule next rotation
+      }
+      async function ensureKey(){
+        if(state.keys.length===0) await rotateKey();
+      }
+      async function encryptMessage(plaintext){
+        await ensureKey();
+        const keyEntry = state.keys[0];
+        const enc = new TextEncoder();
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const additionalData = enc.encode('SCH:v1:'+state.current);
+        const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData}, keyEntry.key, enc.encode(plaintext));
+        return {
+          keyId: keyEntry.id,
+          iv: toBase64(iv),
+          aad: toBase64(additionalData),
+          ciphertext: toBase64(ct)
+        };
+      }
+      async function decryptMessage(msg){
+        const key = state.keys.find(k=>k.id===msg.keyId)?.key;
+        if(!key) throw new Error('Key not found');
+        const dec = new TextDecoder();
+        const plaintext = await crypto.subtle.decrypt(
+          {name:'AES-GCM', iv: new Uint8Array(fromBase64(msg.iv)), additionalData: new Uint8Array(fromBase64(msg.aad))},
+          key,
+          fromBase64(msg.ciphertext)
+        );
+        return dec.decode(plaintext);
+      }
+
+      function audit(entry){
+        const timestamp = new Date();
+        state.modLog.unshift({id:randomId(), entry, ts: timestamp});
+        renderModLog();
+      }
+
+      function renderChannels(){
+        channelsEl.innerHTML = '';
+        state.channels.forEach(ch=>{
+          const el = document.createElement('div');
+          el.className = 'chan'+(state.current===ch.id?' active':'');
+          el.role = 'button';
+          el.tabIndex = 0;
+          el.setAttribute('aria-label', Open channel ${ch.name});
+          el.innerHTML = <span>${escapeHtml(ch.name)}</span>${ch.unread?<span class="badge small">${ch.unread}</span>:''};
+          el.addEventListener('click', ()=>switchChannel(ch.id));
+          el.addEventListener('keypress', (e)=>{ if(e.key==='Enter') switchChannel(ch.id); });
+          channelsEl.appendChild(el);
+        });
+      }
+
+      function switchChannel(id){
+        state.current = id;
+        currentChannelTitle.textContent = '#'+id;
+        renderChannels();
+        renderMessages();
+      }
+
+      function renderModLog(){
+        modLogEl.innerHTML = state.modLog.map(l=><div class="muted">[${formatTime(l.ts)}] ${escapeHtml(l.entry)}</div>).join('');
+      }
+
+      async function renderMessages(){
+        const list = state.messages[state.current];
+        messagesEl.innerHTML = '';
+        for(const m of list){
+          const row = document.createElement('div');
+          row.className = 'msg'+(m.author==='You'?' mine':'');
+          const avatar = <div class="avatar">${escapeHtml(m.author[0]||'?')}</div>;
+          const meta = <div class="meta"><strong>${escapeHtml(m.author)}</strong><span>${escapeHtml(formatTime(m.ts))}</span></div>;
+          let contentHtml='';
+          let badges = '';
+          const flagged = m.flagged ? ' filter: blur(2px);' : '';
+          try{
+            if(state.view==='server'){
+              contentHtml = <div class="cipher" title="ciphertext">${escapeHtml(m.ciphertext.slice(0,64))}…</div>;
+              if(m.flagged) badges += <span class="badge small" style="background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fecaca">FLAGGED</span>;
+            } else if(state.view==='admin'){
+              const plain = await decryptMessage(m);
+              contentHtml = <div class="plaintext" style="${flagged}">${escapeHtml(plain)}</div>;
+              badges += <span class="badge small" style="background:rgba(124,58,237,.2);border-color:rgba(124,58,237,.4);color:#e9d5ff">OVERRIDE</span>;
+              if(m.flagged) badges += <span class="badge small" style="background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fecaca">FLAGGED</span>;
+            } else { // user
+              const plain = await decryptMessage(m);
+              contentHtml = <div class="plaintext" style="${flagged}">${escapeHtml(plain)}</div>;
+              if(m.flagged) badges += <span class="badge small" style="background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fecaca">FLAGGED</span>;
+            }
+          }catch(e){
+            contentHtml = <div class="cipher">[unable to decrypt]</div>;
+            badges += <span class="badge small" style="background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.4);color:#fde68a">MISSING KEY</span>;
+          }
+          row.innerHTML = ${avatar}<div style="flex:1"><div style="display:flex;align-items:center;gap:8px">${meta}<div class="badges">${badges}</div></div>${contentHtml}</div>;
+          messagesEl.appendChild(row);
+        }
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function setView(v){
+        state.view = v;
+        segmented.forEach(b=>{
+          b.classList.toggle('active', b.dataset.view===v);
+          b.setAttribute('aria-selected', String(b.dataset.view===v));
+        });
+        if(v==='admin') audit('Admin override: decrypt-all view enabled');
+        renderMessages();
+      }
+
+      function simulatePresenceTyping(){
+        // simple typing indicator simulation
+        setInterval(()=>{
+          state.typing = !state.typing;
+          typingEl.style.display = state.typing ? '' : 'none';
+        }, 3000);
+      }
+
+      function parseKeywords(str){
+        return str.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+      }
+
+      function setKeywordFiltersFromInput(){
+        const val = qs('#keywords').value || '';
+        state.bannedKeywords = parseKeywords(val);
+      }
+
+      function containsBanned(text){
+        const t = text.toLowerCase();
+        return state.bannedKeywords.find(k=>t.includes(k));
+      }
+
+      async function sendMessage(){
+        const text = (inputEl.value||'').trim();
+        if(!text) return;
+        const t = now();
+        if(t<state.mutedUntil){
+          toast('Muted for moderation. Please wait.');
+          return;
+        }
+        if(state.slow && (t - state.lastSentAt < state.slowCooldownMs)){
+          toast('Slow-mode is on. Wait a moment.');
+          return;
+        }
+        state.lastSentAt = t;
+        const encrypted = await encryptMessage(text);
+        const flaggedWord = containsBanned(text);
+        const msg = {
+          id: randomId(),
+          author: 'You',
+          ts: new Date(),
+          ...encrypted,
+          flagged: Boolean(flaggedWord)
+        };
+        state.messages[state.current].push(msg);
+        if(flaggedWord){
+          audit(Flagged keyword "${flaggedWord}" from You in #${state.current});
+        }
+        inputEl.value = '';
+        renderMessages();
+
+        // Simulate a reply
+        setTimeout(async ()=>{
+          const replyText = flaggedWord ? 'Moderator: please avoid flagged content.' : 'Roger that. Message received.';
+          const encryptedReply = await encryptMessage(replyText);
+          const reply = { id:randomId(), author:'Bot', ts:new Date(), ...encryptedReply, flagged:false };
+          state.messages[state.current].push(reply);
+          renderMessages();
+        }, 600 + Math.random()*600);
+      }
+
+      function toast(text){
+        const el = document.createElement('div');
+        el.style.position='fixed';el.style.bottom='20px';el.style.left='50%';el.style.transform='translateX(-50%)';
+        el.style.padding='10px 14px';el.style.background='rgba(2,6,23,.85)';el.style.border='1px solid rgba(148,163,184,.3)';
+        el.style.borderRadius='10px';el.style.zIndex='100';el.style.color='#fff';el.style.boxShadow='var(--shadow)';
+        el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(()=>{ el.remove(); }, 1800);
+      }
+
+      // Charts (simple canvas line charts)
+      function drawChart(canvasId, series, options={}){
+        const el = qs('#'+canvasId);
+        const ctx = el.getContext('2d');
+        const DPR = Math.max(1, devicePixelRatio||1);
+        const w = el.clientWidth, h = el.clientHeight;
+        el.width = w*DPR; el.height = h*DPR; ctx.scale(DPR,DPR);
+        ctx.clearRect(0,0,w,h);
+        // grid
+        ctx.strokeStyle = 'rgba(148,163,184,.2)'; ctx.lineWidth=1;
+        for(let y=0;y<=4;y++){ const yy = y*h/4; ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(w,yy); ctx.stroke(); }
+        for(let x=0;x<=6;x++){ const xx = x*w/6; ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,h); ctx.stroke(); }
+        // axes labels
+        ctx.fillStyle = '#94A3B8'; ctx.font='12px Inter';
+        ctx.fillText('now', w-28, h-8);
+        // series
+        const max = Math.max(10, ...series);
+        ctx.beginPath(); ctx.lineWidth=2; const grad = ctx.createLinearGradient(0,0,w,0); grad.addColorStop(0,'#7C3AED'); grad.addColorStop(1,'#22D3EE'); ctx.strokeStyle=grad;
+        series.forEach((v,i)=>{
+          const x = i*(w/(series.length-1));
+          const y = h - (v/max)*h*0.9 - 6;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        });
+        ctx.stroke();
+        // fill area
+        const lastY = h - (series.at(-1)/max)*h*0.9 - 6;
+        ctx.fillStyle = 'rgba(124,58,237,.12)';
+        ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fill();
+        // point
+        ctx.beginPath(); ctx.arc(w-2, lastY, 3, 0, Math.PI*2); ctx.fillStyle='#22D3EE'; ctx.fill();
+      }
+
+      // Intersection observer for reveals
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+        });
+      }, {rootMargin:'-10% 0px -10% 0px'});
+      qsa('.reveal').forEach(el=>io.observe(el));
+
+      // Populate initial channel list
+      renderChannels();
+
+      // Setup view segmented control
+      segmented.forEach(btn=>{
+        btn.addEventListener('click', ()=>setView(btn.dataset.view));
+      });
+
+      // Input events
+      inputEl.addEventListener('input', ()=>{
+        // simulate typing signal
+        typingEl.style.display = inputEl.value.length ? '' : 'none';
+      });
+      inputEl.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+      });
+      sendBtn.addEventListener('click', sendMessage);
+
+      // Slow mode toggle (in composer)
+      slowBtn.addEventListener('click', ()=>{
+        state.slow = !state.slow;
+        toast('Slow-mode '+(state.slow?'enabled':'disabled'));
+        slowBtn.classList.toggle('primary', state.slow);
+      });
+
+      // Admin suite controls
+      qs('#toggleSlow').addEventListener('click', ()=>{
+        state.slow = !state.slow;
+        toast('Slow-mode '+(state.slow?'enabled':'disabled'));
+      });
+      qs('#muteAll').addEventListener('click', ()=>{
+        state.mutedUntil = now()+30000;
+        audit('Temp mute applied (30s) to channel #'+state.current);
+        toast('Channel muted for 30s');
+      });
+      qs('#clearFlags').addEventListener('click', ()=>{
+        Object.values(state.messages).forEach(list=>list.forEach(m=>m.flagged=false));
+        audit('Cleared all flags');
+        renderMessages();
+      });
+      qs('#keywords').addEventListener('change', setKeywordFiltersFromInput);
+
+      // Key rotation
+      ensureKey().then(()=>{
+        renderMessages();
+        setInterval(rotateKey, state.keyRotationMs);
+      });
+
+      // Seed demo messages
+      (async function seed(){
+        const seedTexts = [
+          {a:'Bot', t:'Welcome to SecureChat Hub — this channel is E2EE.'},
+          {a:'Alex', t:'Hi all! Testing typing indicators…'},
+          {a:'Morgan', t:'Latency is great here.'}
+        ];
+        for(const s of seedTexts){
+          const e = await encryptMessage(s.t);
+          state.messages.general.push({id:randomId(), author:s.a, ts:new Date(), ...e, flagged:false});
+        }
+        renderMessages();
+      })();
+
+      // Presence / typing sim
+      simulatePresenceTyping();
+
+      // Charts data loop
+      const msgSeries = Array.from({length:32}, ()=>Math.floor(8+Math.random()*20));
+      function tickCharts(){
+        msgSeries.push(Math.max(3, Math.floor(msgSeries.at(-1) + (Math.random()*10-5))));
+        if(msgSeries.length>32) msgSeries.shift();
+        drawChart('chartMessages', msgSeries);
+      }
+      setInterval(tickCharts, 1000);
+      tickCharts();
+
+      // Form handling
+      qs('#contactForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const name = qs('#name').value.trim();
+        const email = qs('#email').value.trim();
+        if(!name || !email || !email.includes('@')){
+          qs('#formNote').textContent = 'Please provide a valid name and email.';
+          return;
+        }
+        qs('#formNote').textContent = 'Thanks! We will reach out within 1–2 business days.';
+        e.target.reset();
+      });
+
+      // Year
+      qs('#year').textContent = new Date().getFullYear();
+
+      // View hash navigation
+      if(location.hash==='#demo'){ setTimeout(()=>document.getElementById('demo')?.scrollIntoView({behavior:'smooth'}), 200); }
+
+      // Accessibility: keyboard focus outlines
+      document.addEventListener('keydown', (e)=>{
+        if(e.key==='Tab'){ document.body.style.scrollBehavior='smooth'; }
+      });
+
+      // Initial filters
+      setKeywordFiltersFromInput();
+    })();
+  </script>
+</body>
+</html>
